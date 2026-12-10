@@ -75,7 +75,6 @@ closure notices. [Traffic setup and coverage](bot/traffic/README.md)
 
 - [Operator manual](docs/manual.md) for radio setup and troubleshooting.
 - [Configuration reference](docs/configuration.md) and [example configuration](config.example.toml).
-- [Offline experiments](experiments/intent_pipeline/README.md) on how local models handle follow-up questions.
 
 ## License
 
