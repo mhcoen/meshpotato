@@ -140,36 +140,40 @@ async def test_rotation_persists_and_claim_survives_restart(harness, tmp_path):
     wall.advance(8*3600)
     h.clock.advance(8*3600)
     restarted._now = wall
+    assert not await restarted.fire(wall())
+    assert len(h.sent) == 1
+    wall.advance(16*3600)
+    h.clock.advance(16*3600)
     assert await restarted.fire(wall())
     assert len(set(restarted.used)) == 2
     h.service._state_store.close()
 
 
-async def test_morning_rotates_practical_topics_and_evening_uses_broad_pool(harness):
+async def test_daily_tips_alternate_practical_topics_and_broad_examples(harness):
     h = harness(web_enabled=True)
     s, wall = scheduler(h)
-    seen = {'weather': [], 'sports': [], 'traffic': [], 'evening': []}
+    seen = {'weather': [], 'sports': [], 'traffic': [], 'general': []}
     pools = {topic: [key for key, _ in examples(h.cfg) if key.startswith(topic+'-')]
              for topic in ('weather', 'sports', 'traffic')}
-    for day in range(42):
-        h.clock.advance(16*3600 if day else 61)
-        if day:
-            wall.advance(16*3600)
+    h.clock.advance(61)
+    for cycle in range(42):
         assert await s.fire(wall())
         key = s.used[-1]
-        topic = ('weather', 'sports', 'traffic')[day % 3]
+        topic = ('weather', 'sports', 'traffic')[cycle % 3]
         assert key.startswith(topic+'-')
         if len(seen[topic]) < len(pools[topic]):
             assert key not in seen[topic]
         assert not seen[topic] or key != seen[topic][-1]
         seen[topic].append(key)
-        h.clock.advance(8*3600)
-        wall.advance(8*3600)
+        h.clock.advance(24*3600)
+        wall.advance(24*3600)
         assert await s.fire(wall())
         key = s.used[-1]
         assert not key.startswith(('weather-', 'sports-', 'traffic-'))
-        assert key not in seen['evening']
-        seen['evening'].append(key)
+        assert key not in seen['general']
+        seen['general'].append(key)
+        h.clock.advance(24*3600)
+        wall.advance(24*3600)
 
 
 async def test_state_failure_blocks_tip_before_send(harness):
@@ -194,7 +198,7 @@ def test_tip_state_preserves_single_owner_generation(tmp_path):
     first.close(); second.close()
 
 
-async def test_default_schedule_has_two_daytime_slots_and_stops(harness):
+async def test_default_schedule_has_one_slot_per_day_and_stops(harness):
     h = harness()
     s, wall = scheduler(h, datetime(2026,10,9,9,0))
     fired=[]
@@ -208,27 +212,25 @@ async def test_default_schedule_has_two_daytime_slots_and_stops(harness):
     s.start()
     task=s._task
     await asyncio.gather(task,return_exceptions=True)
-    assert [(t.day,t.hour) for t in fired] == [(9,10),(9,18),(10,10)]
+    assert [(t.day,t.hour) for t in fired] == [(9,10),(10,10),(11,10)]
     assert all(t.minute <= 5 for t in fired)
     await s.stop()
     assert s._task is None
 
 
 async def test_restart_after_base_time_skips_that_slot(harness):
-    h = harness()
+    h = harness(tips_evening_time='19:00')
     s,wall=scheduler(h,datetime(2026,10,9,10,2))
-    async def first(slot):
-        assert slot.hour == 18
+    async def first(target):
         raise asyncio.CancelledError
-    s.fire=first
-    s.start()
-    await asyncio.gather(s._task,return_exceptions=True)
-    await s.stop()
+    s._sleep_until = first
+    with pytest.raises(asyncio.CancelledError):
+        await s._run()
+    assert (s.next_at.day, s.next_at.hour) == (10, 10)
 
 
 @pytest.mark.parametrize('settings', [
-    dict(tips_morning_time='oops'), dict(tips_evening_time='10:00'),
-    dict(tips_morning_time='20:00'), dict(tips_jitter_min=-1),
+    dict(tips_morning_time='oops'), dict(tips_morning_time='24:00'), dict(tips_jitter_min=-1),
     dict(tips_window_min=0), dict(tips_window_min=31), dict(tips_quiet_s=0),
 ])
 def test_bad_configuration_rejected(settings):

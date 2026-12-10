@@ -81,6 +81,8 @@ run. A live instance answers on `#ai` in southern Wisconsin, centered on Madison
 - **Has personalities.** Nice by default; `/funny`, `/snarky`, `/marvin`,
   `/pirate`, `/haiku` and `/serious` on request, reverting after two hours.
   A silly fortune arrives a little after six every morning.
+  MeshChat schedules one usage tip per day around 10 a.m. local time by default
+  and skips it if the channel stays busy.
   Changing the scheduled tips or the bot's software requires its operator;
   a chat reply cannot make those changes.
 - **Treats the channel as hostile.** Every incoming line, the assembled

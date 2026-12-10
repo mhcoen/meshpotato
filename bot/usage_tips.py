@@ -1,11 +1,11 @@
-"""Reviewed, one-packet usage examples and a twice-daily low-priority scheduler."""
+"""Reviewed, one-packet usage examples and a daily low-priority scheduler."""
 from __future__ import annotations
 
 import asyncio
 import random
 from datetime import datetime, timedelta
 
-from bot.fortune import next_fire, parse_hhmm
+from bot.fortune import next_fire
 from bot.storage import StateError
 
 # Stable identifiers let rotation survive edits, upgrades, and restarts. These
@@ -144,10 +144,9 @@ class UsageTipScheduler:
         while True:
             try:
                 now = self._now()
-                if self.last_slot is not None and now <= self.last_slot:
-                    now = self.last_slot + timedelta(microseconds=1)
-                self.next_at = min(next_fire(now, when, cfg.tips_jitter_min, self._rng)
-                                   for when in (cfg.tips_morning_time, cfg.tips_evening_time))
+                if self.last_slot is not None and now.date() <= self.last_slot.date():
+                    now = datetime.combine(self.last_slot.date() + timedelta(days=1), datetime.min.time())
+                self.next_at = next_fire(now, cfg.tips_morning_time, cfg.tips_jitter_min, self._rng)
                 self.log.emit('tip_scheduled', at=self.next_at.isoformat())
                 await self._sleep_until(self.next_at)
                 await self.fire(self.next_at)
@@ -158,7 +157,7 @@ class UsageTipScheduler:
                 await asyncio.sleep(self.tick_s)
 
     async def fire(self, slot):
-        if self.last_slot is not None and slot <= self.last_slot:
+        if self.last_slot is not None and slot.date() <= self.last_slot.date():
             return False
         self.last_slot = slot
         try:
@@ -172,11 +171,10 @@ class UsageTipScheduler:
             while eligible():
                 if self.service.usage_tip_ready():
                     choices = examples(cfg)
-                    practical = [tip for tip in choices if tip[0].startswith(('weather-', 'sports-', 'traffic-'))]
+                    prefixes = ('weather-', 'sports-', 'traffic-')
+                    practical = [tip for tip in choices if tip[0].startswith(prefixes)]
                     broad = [tip for tip in choices if tip not in practical]
-                    evening_hour, evening_minute = parse_hhmm(cfg.tips_evening_time)
-                    morning_slot = slot.hour * 60 + slot.minute < evening_hour * 60 + evening_minute
-                    if morning_slot and practical:
+                    if practical and (not broad or not self.used or not self.used[-1].startswith(prefixes)):
                         # Rotate the three useful topics as well as their examples.
                         topics = [topic for topic in ('weather', 'sports', 'traffic')
                                   if any(key.startswith(topic + '-') for key, _ in practical)]

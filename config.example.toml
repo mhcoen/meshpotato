@@ -59,9 +59,8 @@ traffic_enabled = true          # prefetch Madison Beltline and I-90 (Beltline t
 traffic_refresh_s = 300.0        # every five minutes; reports older than ten minutes show source times/dates
 
 [tips]
-tips_enabled = true             # two one-message examples daily; questions take priority
+tips_enabled = true             # one usage tip per day; questions take priority
 tips_morning_time = "10:00"      # host local time
-tips_evening_time = "18:00"
 tips_jitter_min = 5.0            # random offset after each scheduled time
 tips_window_min = 15.0           # skip if no quiet opportunity within this window
 tips_quiet_s = 60.0              # wait for a minute without channel activity

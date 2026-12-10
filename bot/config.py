@@ -100,10 +100,10 @@ class Config:
     traffic_madison_enabled: bool = True
     traffic_madison_preview: bool = False
 
-    # [tips] Two low-priority usage examples per day, in host local time.
+    # [tips] One low-priority usage example per day, in host local time.
     tips_enabled: bool = True
     tips_morning_time: str = "10:00"
-    tips_evening_time: str = "18:00"
+    tips_evening_time: str = "18:00"  # Accepted for compatibility with older configs. Ignored.
     tips_jitter_min: float = 5.0
     tips_window_min: float = 15.0
     tips_quiet_s: float = 60.0
@@ -237,11 +237,7 @@ class Config:
         if self.reply_delay_s < 0:
             errors.append("reply_delay_s must not be negative")
         try:
-            morning = parse_hhmm(self.tips_morning_time)
-            evening = parse_hhmm(self.tips_evening_time)
-            separation = (evening[0] - morning[0]) * 60 + evening[1] - morning[1]
-            if not 60 <= separation <= 1380:
-                errors.append("tip times must be ordered and at least an hour apart")
+            parse_hhmm(self.tips_morning_time)
         except (ValueError, TypeError) as exc:
             errors.append(str(exc))
         if not 0 <= self.tips_jitter_min <= 15:

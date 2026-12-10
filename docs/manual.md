@@ -133,18 +133,18 @@ two hours by default. If a trigger prefix is configured, put it before the
 command, for example `!ai /help`. See [Personalities](#personalities) for
 configuration, command details, and limits.
 
-## Twice-daily usage tips
+## Daily usage tip
 
-The bot offers two short "Potato tip" examples per day, including **weather,
+The bot offers one short "Potato tip" example per day. Topics include **weather,
 sports, and traffic**, plus radio questions, poems, jokes, translations, games,
 and help. These are reviewed examples of what to ask; conversational answers
-still come from the model or live-data handlers. Morning tips rotate through
-weather, sports and traffic; evening tips cover the broader set of uses. If web
-lookup is disabled, both slots use the non-web examples. When #traffic is
+still come from the model or live-data handlers. Tips alternate between practical
+topics and general examples. Practical tips rotate through weather, sports and
+traffic. If web lookup is disabled, the bot uses general examples. When #traffic is
 configured, traffic question tips are omitted from #ai and the introduction tip
 points to #traffic instead.
 
-Defaults are **10:00 a.m. and 6:00 p.m. in the host computer's local timezone**,
+The default time is **10:00 a.m. in the host computer's local timezone**,
 with a random offset of up to five minutes. Each tip is one packet, needs no
 model call or web lookup, and uses the normal global/sender airtime limits. It
 waits for 60 seconds without activity on the served channel, yields to active
@@ -154,8 +154,8 @@ expired slot is never caught up after startup or sleep, and a radio attempt is
 never retried when delivery is uncertain. The morning fortune remains separate.
 
 Configure `[tips]` with `tips_enabled`, `tips_morning_time`,
-`tips_evening_time`, `tips_jitter_min`, `tips_window_min`, and `tips_quiet_s`.
-The two times must be ordered and at least an hour apart. Set `tips_enabled = false`
+`tips_jitter_min`, `tips_window_min`, and `tips_quiet_s`. Older configs can
+keep `tips_evening_time`. The scheduler ignores it. Set `tips_enabled = false`
 to disable announcements. The normal state database remembers attempted slots
 and used examples across restarts; disabling `state_db` makes that memory last
 only for the current process. Tip state is separate from personal conversation

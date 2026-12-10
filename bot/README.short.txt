@@ -32,7 +32,7 @@ cover Beltline (University Ave to I39/90) and I90 (Beltline to I94). Old times
 retain timestamps; stale alerts are unavailable. City plans look up to 180 days
 ahead. Times are Central. Other roads get a coverage explanation.
 
-Two daily usage tips yield to conversations. Traffic examples in #ai are omitted
+One daily usage tip yields to conversations. Traffic examples in #ai are omitted
 when #traffic is configured. Other tips cover weather, sports, radio and fun.
 
 Ordinary answers occupy one short radio message. A user can ask a follow-up for
