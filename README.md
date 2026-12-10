@@ -62,8 +62,8 @@ at least 15 seconds apart. The bot slows down when the channel gets busy.
 
 ## Chess and traffic
 
-If you run a `#chess` channel, send `new beginner` to start a game against
-Stockfish, then `e4` to make your first move. Each player has a saved game
+On `#chess`, send `new beginner` to start a game against Stockfish.
+You can enter moves in algebraic notation, for example `e4` or `Nf3`. Each player has a saved game
 and can pick it up later. [Chess setup and commands](docs/chess/README.md)
 
 On an optional `#traffic` channel, “How's the Beltline?” gets travel times

@@ -42,8 +42,9 @@ The #chess service does not call Ollama or web search and sends no usage tips or
 
 Each sender name has one saved game. Plain language, `/` and `!` prefixes work.
 
-To begin, send `new beginner white` in **#chess**, wait for the new game reply,
-then send `e4`. Choose `new beginner black` if you want the bot to play White
+To begin, send `new beginner white` in **#chess**. Once the bot confirms the game,
+enter your move in algebraic notation, for example `e4` or `Nf3`.
+Choose `new beginner black` if you want the bot to play White
 and make the first move. You can replace `beginner` with another difficulty or
 a supported rating, such as `new 1600 black`. If you omit a color, you play White;
 if you omit a difficulty, the game uses novice. Keep using the same radio name
