@@ -1,9 +1,9 @@
 """Channel identities have independent release versions, separate from the host."""
 
 CHESS_NAME = 'Mesh Potato Chess'
-CHESS_VERSION = '1.0'
+CHESS_VERSION = '1.0.1'
 TRAFFIC_NAME = 'Mesh Potato Traffic'
-TRAFFIC_VERSION = '2.0.4'
+TRAFFIC_VERSION = '2.0.5'
 
 
 def identity(kind):

@@ -34,7 +34,7 @@ Slot 3 is only an example. Widget uses #chess in slot 3 and #traffic in slot 2. 
 does not need to appear in `additional_channels`. Keep #ai in its
 existing slot and run the same **single bot process**. Startup verifies the
 channel name, saved-state ownership and engine before enabling any replies.
-Mesh Potato Chess has its own version, initially **1.0**, independent of
+Mesh Potato Chess is version **1.0.1**, independent of
 Mesh Potato Traffic and the host program. `about` or `version` shows it.
 The #chess service does not call Ollama or web search and sends no usage tips or fortunes. It shares the normal radio queue and rate limits.
 
@@ -151,7 +151,7 @@ request can restart the engine. Back up the channel's state file with the others
 
 ## First launch and restarts
 
-The #chess channel introduces itself as Mesh Potato Chess v1.0 on its first launch.
+The #chess channel introduces itself as Mesh Potato Chess v1.0.1 on its first launch.
 With the default `announce_once = true`, the saved welcome attempt keeps later
 restarts quiet. Leave off `--no-announce` when starting it for the first time if
 you want that introduction. `announce_startup = false` suppresses welcomes on
